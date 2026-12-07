@@ -37,8 +37,8 @@ struct UnicycleFeedbackParameters
     double lowpassFilterGain    =   0.9;                                                            ///< Used to smooth angular velocity signal
     double orientationGain      =  10.0;                                                            ///< Feedback gain on orientation error
     double translationGain      =   5.0;                                                            ///< Feedback gain on x position error
-
-    SolverOptions<double> qpSolver = SolverOptions<double>();                                       ///< For underlying QP solver
+    
+    QPSolver<double>::Options solverOptions;                                                        ///< For underlying QP solver
 };
 
 /**
