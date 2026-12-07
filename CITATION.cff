@@ -5,6 +5,6 @@ authors:
   given-names: "Jon"
   orcid: "https://orcid.org/0000-0001-5926-5669"
 title: "RobotLibrary"
-version: 2.0.0
-date-released: 2025-08-11
+version: 3.0.0
+date-released: 2026-11-08
 url: "https://github.com/Woolfrey/software_robot_library"
