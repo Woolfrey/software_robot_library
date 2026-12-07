@@ -285,7 +285,7 @@ KinematicTree::KinematicTree(const std::string &pathToURDF)
      std::cout << "[INFO] [KINEMATIC TREE] Successfully generated the '" << _name << "' robot model."
                << " It has " << _numberOfJoints << " joints (reduced from " << _fullLinkList.size() << ")." << std::endl;
 
-   //  #ifndef NDEBUG
+    #ifndef NDEBUG
           std::cout << "\nThe base link is: " << _baseName << ".\n";
           
           std::cout << "\nHere is a list of all the joints on the robot:\n";          
@@ -313,7 +313,7 @@ KinematicTree::KinematicTree(const std::string &pathToURDF)
           }
           std::cout << "\n";
           
-    // #endif
+    #endif
 }
  
   ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -347,7 +347,7 @@ KinematicTree::update_state(const Eigen::VectorXd &jointPosition,
     _jointVelocity = jointVelocity;    
     this->base.update_state(basePose, baseTwist);
     
-    // Clear matrices
+    // New values to be computed
     MatrixXd Mqq = MatrixXd::Zero(_numberOfJoints, _numberOfJoints);
     MatrixXd Mqb = MatrixXd::Zero(_numberOfJoints, 6);
     MatrixXd Cqq = MatrixXd::Zero(_numberOfJoints, _numberOfJoints);
@@ -355,14 +355,6 @@ KinematicTree::update_state(const Eigen::VectorXd &jointPosition,
     VectorXd   g = VectorXd::Zero(_numberOfJoints);
     VectorXd   d = VectorXd::Zero(_numberOfJoints);
 
-/* 
-    _jointInertiaMatrix.setZero();
-    _jointCoriolisMatrix.setZero();
-    _jointGravityVector.setZero();
-    _jointBaseInertiaMatrix.setZero();
-    _jointBaseCoriolisMatrix.setZero();
-    */
-    
     std::deque<Link*> candidateList(_baseLinks.begin(), _baseLinks.end());
     
     while(not candidateList.empty())
