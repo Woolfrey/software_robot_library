@@ -85,11 +85,10 @@ SerialLinkDynamic::resolve_endpoint_motion(const Eigen::Vector<double,6> &endpoi
     MatrixXd jacobianDerivative     = _model->time_derivative(_jacobianMatrix);
     VectorXd lowerBound(numJoints);
     VectorXd upperBound(numJoints);
-
     
-    VectorXd startPoint = (QPSolver<double>::results().solution.size() == 0)
-                        ? VectorXd::Zero(numJoints)
-                        : QPSolver<double>::results().solution;                                     // This is needed for the QP solver
+    VectorXd startPoint = (_lastQPSolution.size() == 0)
+                        ?  VectorXd::Zero(numJoints)
+                        :  _lastQPSolution;
 
     // Compute joint acceleration limits
     for (unsigned int i = 0; i < numJoints; ++i)
@@ -134,7 +133,7 @@ SerialLinkDynamic::resolve_endpoint_motion(const Eigen::Vector<double,6> &endpoi
             
             // See: github.com/Woolfrey/software_simple_qp
             
-            Vector<double,6> dynamicForce = (_jacobianMatrix * inertiaMatrix.ldlt().solve(_jacobianMatrix.transpose())).ldlt().solve(endpointAcceleration);
+            Vector<double,6> dynamicForce = (_jacobianMatrix * inertiaMatrix.ldlt().solve(_jacobianMatrix.transpose())).ldlt().solve(endpointAcceleration);\
             
             controlAcceleration = QPSolver<double>::solve(
                 inertiaMatrix,                                                                      // H
@@ -142,7 +141,7 @@ SerialLinkDynamic::resolve_endpoint_motion(const Eigen::Vector<double,6> &endpoi
                 _constraintMatrix,                                                                  // B
                 _constraintVector,                                                                  // z
                 startPoint                                                                          // Initial guess
-            );
+            ).solution;
         }
         else                                                                                        // Redundant robot
         {
@@ -169,7 +168,7 @@ SerialLinkDynamic::resolve_endpoint_motion(const Eigen::Vector<double,6> &endpoi
                   endpointAcceleration,                                                             // y
                  _constraintMatrix,                                                                 // B
                  _constraintVector,                                                                 // z
-                  startPoint);
+                  startPoint).solution;
         }
     }
     else                                                                                            // Singular case
@@ -196,8 +195,10 @@ SerialLinkDynamic::resolve_endpoint_motion(const Eigen::Vector<double,6> &endpoi
             _constraintMatrix.block(0, 0, 2 * numJoints, numJoints),                                // Use only first 2*numJoints rows
             _constraintVector.head(2 * numJoints),                                                  // Use only first 2*numJoints elements
             controlAcceleration
-        );
+        ).solution;
     }
+
+    _lastQPSolution = controlAcceleration;                                                          // Save this for use in next control loop
     
     return inertiaMatrix * controlAcceleration;
 }
