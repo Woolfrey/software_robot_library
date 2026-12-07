@@ -28,7 +28,7 @@ UnicycleFeedback::UnicycleFeedback(const RobotLibrary::Model::UnicycleParameters
                                    const RobotLibrary::Control::UnicycleFeedbackParameters &controlParameters)
 : UnicycleBase(controlParameters.controlFrequency,
                modelParameters),
-  QPSolver<double>(controlParameters.qpSolver),
+  QPSolver<double>(controlParameters.solverOptions),
   _controlBarrierScalar(controlParameters.controlBarrierScalar),
   _lowpassFilterGain(controlParameters.lowpassFilterGain),
   _orientationGain(controlParameters.orientationGain),
@@ -154,7 +154,7 @@ UnicycleFeedback::track_trajectory(const RobotLibrary::Model::Pose2D &desiredPos
     _constraintVector.head(4) = _controlConstraintVector;
     _constraintVector.tail(n) = _obstacleConstraintVector; 
  
-    return QPSolver<double>::solve(_inertiaMatrix,f,_constraintMatrix, _constraintVector, velocity());
+    return QPSolver<double>::solve(_inertiaMatrix,f,_constraintMatrix, _constraintVector, velocity()).solution;
 }
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////
