@@ -114,13 +114,13 @@ SerialLinkKinematic::resolve_endpoint_motion(const Eigen::Vector<double,6> &endp
                 _constraintMatrix,                                                                  // B
                 _constraintVector,                                                                  // z
                 startPoint                                                                          // Initial guess
-            );
+            ).solution;
         }
         else                                                                                        // Redundant robot
         {
             if (not _redundantTaskSet)
             {
-                _redundantTask = manipulabilityGradient * sqrt(_controlFrequency) / 10.0;   
+                _redundantTask = manipulabilityGradient * sqrt(_controlFrequency) / 100.0;   
                 _redundantTaskSet = false;                                                          // Set false for next control loop
             }
 
@@ -143,7 +143,7 @@ SerialLinkKinematic::resolve_endpoint_motion(const Eigen::Vector<double,6> &endp
                 _constraintMatrix,                                                                  // B
                 _constraintVector,                                                                  // z
                 startPoint                                                                          // Initial guess
-            );
+            ).solution;
         }
     }
     else                                                                                            // Singular case
@@ -170,7 +170,7 @@ SerialLinkKinematic::resolve_endpoint_motion(const Eigen::Vector<double,6> &endp
             _constraintMatrix.block(0, 0, 2 * numJoints, numJoints),                                // Use only first 2*numJoints rows
             _constraintVector.head(2 * numJoints),                                                  // Use only first 2*numJoints elements
             startPoint
-        );
+        ).solution;
     }
 
     return controlVelocity;
