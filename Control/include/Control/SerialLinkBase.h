@@ -3,7 +3,7 @@
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
  * @date    August 2025
- * @version 2.1.0
+ * @version 2.2.0
  *
  * @brief   A base class providing a standardised interface for all serial link robot arm controllers.
  * 
@@ -67,8 +67,8 @@ struct SerialLinkParameters
     std::vector<double> jointPositionGains;
     
     std::vector<double> jointVelocityGains;
-                                                                          
-    SolverOptions<double> qpsolver = SolverOptions<double>();                                       ///< Parameters for the underlying QP solver
+
+    QPSolver<double>::Options solverOptions;                                                        ///< Inherited from Math/include/Math/QPSolver.h                                                        
 };
 
 /**
@@ -221,7 +221,7 @@ class SerialLinkBase : public QPSolver<double>
 	     */
 	    double
 	    frequency() const { return _controlFrequency; }
-		                           
+	    
 	protected:
 		
         bool _redundantTaskSet = false;                                                             ///< When false, a redundant robot will autonomously reconfigure away from a singularity
@@ -247,6 +247,8 @@ class SerialLinkBase : public QPSolver<double>
 		                                    0.0,  0.0,  0.0,  5.0,  0.0,  0.0,
 		                                    0.0,  0.0,  0.0,  0.0,  5.0,  0.0,
 		                                    0.0,  0.0,  0.0,  0.0,  0.0,  5.0).finished();          ///< Gain on the endpoint pose error
+		                                    
+        Eigen::Vector<double, Eigen::Dynamic> _lastQPSolution;                                      ///< Record of last call to QP solver to be used as a warm start
 		
 		Eigen::Matrix<double,6,6> _cartesianVelocityGain = 0.5*_cartesianPoseGain;                  ///< Gain the endpoint velocity error
 		
