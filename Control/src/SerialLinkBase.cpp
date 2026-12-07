@@ -30,7 +30,7 @@ namespace RobotLibrary { namespace Control {
 SerialLinkBase::SerialLinkBase(std::shared_ptr<RobotLibrary::Model::KinematicTree> model,
                                const std::string &endpointName,
                                const RobotLibrary::Control::SerialLinkParameters &parameters)
-: QPSolver<double>(parameters.qpsolver)
+: QPSolver<double>(parameters.solverOptions)
 {
      _model = model;                                                                                // Save model internally so we can access it later
 
@@ -59,8 +59,8 @@ SerialLinkBase::SerialLinkBase(std::shared_ptr<RobotLibrary::Model::KinematicTre
         }
     }
     // Incorrect size  
-    else if (parameters.jointPositionGains.size() != n
-         or  parameters.jointVelocityGains.size() != n)
+    else if (parameters.jointPositionGains.size() < n
+         or  parameters.jointVelocityGains.size() < n)
     {
         throw std::invalid_argument("[ERROR] [SERIAL LINK BASE] Constructor: "
                                     "Joint position gain, and joint velocity gain vectors had "
@@ -98,8 +98,6 @@ SerialLinkBase::SerialLinkBase(std::shared_ptr<RobotLibrary::Model::KinematicTre
 void
 SerialLinkBase::update()
 {
-//	_endpointPose = _endpointFrame->link->pose() * _endpointFrame->relativePose;                    // Compute new endpoint pose
-
     _endpointPose = _model->frame_pose(_endpointFrame);                                             // Call thread-safe method
 	                      
     _jacobianMatrix = _model->jacobian(_endpointFrame);                                             // Jacobian for the endpoint
@@ -146,12 +144,11 @@ SerialLinkBase::pose_error(const RobotLibrary::Model::Pose &desired)
 
     Eigen::Quaterniond orientationError = desired.quaternion() * _endpointPose.quaternion().inverse();
 
-    double angle = 2.0 * std::acos(std::clamp(orientationError.w(), -1.0, 1.0));
+    if (orientationError.w() < 0.0) orientationError.coeffs() *= -1.0;                              // q and -q are the same rotation; take the short way
 
-    _orientationError = angle;
-    
-    if (angle < M_PI) error.tail(3) =  orientationError.vec();
-    else              error.tail(3) = -orientationError.vec();
+    _orientationError = 2.0 * std::atan2(orientationError.vec().norm(), orientationError.w());      // In [0, π]
+
+    error.tail(3) = orientationError.vec();
 
     return error;
 }
