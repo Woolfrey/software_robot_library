@@ -1,15 +1,28 @@
 # :robot: Robot Library
 
-Robot Library is a C++ package for modeling, trajectory generation, and control of robots. The current release supports velocity, and (inertia-free) impedance control of serial link robot arms.
+RobotLibrary is a C++ package for modeling, trajectory generation, and control of robots. The current release supports:
+
+- Velocity control of serial link robots (joint and Cartesian space),
+- Torque control of serial link robots (joint and Cartesian space),
+- Feedback control of mobile robots, and
+- Model predictive control of mobile robots.
 
 #### :sparkles: Features:
-- _Everything_ is contained in _one_ library: modeling, control, _and_ trajectory generation.
-- Easy-to-use control classes with automatic joint limit avoidance, redundancy resolution, singularity avoidance, etc.
+
+- _Everything_ is contained in _one_ library: modeling, control, and trajectory generation.
+- Minimal dependencies: all you need is [Eigen](https://eigen.tuxfamily.org). The QP solver is fetched automatically.
+- Install only what you need: serial link robots, mobile robots, or both.
+- Optimisation-based control: a built-in QP solver enforces joint limits, singularity avoidance, and redundancy resolution as hard constraints.
+- Model predictive control of mobile robots with artificial potential fields for obstacle avoidance (including moving obstacles).
+- Full inverse dynamics of floating-base robots with the `KinematicTree` class.
 - Modular design:
-   - Build your own controllers from `SerialLinkBase` class, or make one entirely from scratch with the `KinematicTree` class.
-   - Use the trajectory generation classes for your controller. Or don't - make your own!
-- Full inverse dynamics for floating-base robots with the `KinematicTree` class.
+    - Build your own controllers on top of the `SerialLinkBase` or `UnicycleBase` classes, or make one entirely from scratch with the `Model` classes.
+    - Use the trajectory generators for your own controller - or don't! You can make your own.
+- Plain C++, so it drops straight into ROS2 nodes without depending on ROS.
 - All you need is a [URDF](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/URDF/URDF-Main.html) to get started :sunglasses:
+
+> [!TIP]
+> To see RobotLibrary in action, check out the ROS2 packages for [velocity control](https://github.com/woolfrey/control_serial_link_velocity) and [torque control](https://github.com/woolfrey/control_serial_link_torque) of robot arms, or see [where it's been used](#microscope-where-its-been-used) for more.
 
 #### :compass: Navigation:
 
@@ -20,7 +33,9 @@ Robot Library is a C++ package for modeling, trajectory generation, and control 
     - [Installing RobotLibrary](#installing-robotlibrary)
 - [Using Robot Library](#rocket-using-robot-library)
     - [In Another Project](#in-another-project)
-    - [Examples](#examples)
+- [Where It's Been Used](#microscope-where-its-been-used)
+    - [Publications](#publications)
+    - [Projects](#projects)
 - [Contributing](#handshake-contributing)
 - [Citing this Repository](#bookmark_tabs-citing-this-repository)
 - [License](#scroll-license)
@@ -32,31 +47,24 @@ Robot Library is a C++ package for modeling, trajectory generation, and control 
 - [Model](Model/README.md): Classes for computing the kinematics & dynamics of rigid-body structures.
 - [Trajectory](Trajectory/README.md): Classes for generating paths through space & time.
 
-The diagram below shows how the different libraries interact:
+Below is a simplified diagram of how the sub-libraries interact:
+
 ```mermaid
-graph LR
-
-   subgraph Hardware
-      Robot
-   end
-
-   subgraph RobotLibrary
-
-      subgraph Algorithms
-         Trajectory -- "Reference State" --> Control
-         Control -- "Joint Commands" --> Robot
-         Robot -- "Actual State" --> Model
-         Model -- "Kinematics & Dynamics" --> Control
-      end
-   
-      subgraph Support
-           Math
-      end
-
-      Support -. "Functions" .-> Algorithms
-
-   end
-
+    graph TD
+    
+    %% Definitions
+    A[Math]
+    B[Model]
+    C[Trajectory]
+    D[Control]
+    E[Robot]
+    
+    %% Relationships
+    A ---> |Algorithms| C
+    A ---> |Algorithms| D
+    B ---> |Kinematics <br> & Dynamics| D
+    C ---> |Reference <br> State| D
+    D ---> |Commands| E
 ```
 
 [:top: Back to Top.](#robot-robot-library)
@@ -84,12 +92,12 @@ graph LR
    sudo apt install -y build-essential cmake git
    ```
     
-3. Download version 3.4 directly (or from the webpage):
+2. Download version 3.4 directly (or from the webpage):
    ```
    wget https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz
    ```
 
-5. Extract the downloaded file:
+3. Extract the downloaded file:
    ```
    tar -xvf eigen-3.4.0.tar.gz
    ```
@@ -97,7 +105,7 @@ graph LR
    cd eigen-3.4.0
    ```
     
-7. Build and install:
+4. Build and install:
    ```
    mkdir build && cd build
    ```
@@ -118,30 +126,52 @@ sudo apt install libeigen3-dev
 
 ### Installing RobotLibrary:
 
+> [!NOTE]
+> RobotLibrary supports two different types of robot models: serial link robots, and mobile (differential drive / unicycle model) robots. You can therefore choose to install only the necessary parts of the library depending on your use case.
+
 1. Clone this repository in to your working directory:
    ```
    git clone https://github.com/Woolfrey/software_robot_library.git
    ```
-   
-3. Navigate in to the folder:
+
+2. Navigate in to the folder:
    ```
    cd ~/<your_working_directory>/software_robot_library
    ```
 
-5. Create a build directory and navigate in to it:
+3. Create a build directory and navigate in to it:
    ```
    mkdir build && cd build
    ```
 
-7. Run the following commands in the `build` directory:
+4. Configure the build. Choose one of the following:
+
+   **Full build** (default):
    ```
    cmake ..
    ```
+
+   **Serial link** only:
    ```
+   cmake .. -DROBOT_LIBRARY_BUILD=SerialLink
+   ```
+
+   **Mobile robot** only:
+   ```
+   cmake .. -DROBOT_LIBRARY_BUILD=MobileRobot
+   ```
+
+   > [!NOTE]
+   > If `QPSolver.h` isn't already in `Math/include/Math/`, CMake downloads it from
+   > [software_simple_qp](https://github.com/Woolfrey/software_simple_qp), so you need an internet connection the first time.
+
+5. Compile and install:
+   ```
+   make -j$(nproc)
    sudo make install
    ```
 
-You should now be able to include different parts of the library in your C++ files.
+You should now be able to include the parts of the library you built in your C++ files.
 
 [:top: Back to Top.](#robot-robot-library)
 
@@ -161,7 +191,7 @@ example_project/
 
 In the `example.cpp` file we can include the `KinematicTree` header file under `RobotLibrary`:
 
-```
+```cpp
 #include <RobotLibrary/Model/KinematicTree.h>
 ...
 int main(int argc, char **argv)
@@ -174,39 +204,48 @@ Then, in the `CMakeLists.txt` file, we must:
 1. Tell the compiler to find both `Eigen3` and `RobotLibrary`, and
 2. Link `RobotLibrary` and `Eigen3` to the executable that uses any `RobotLibrary` classes:
 
-```
+```cmake
 cmake_minimum_required(VERSION 3.8)
 project(example)
 ...
 find_package(Eigen3 REQUIRED)
 find_package(RobotLibrary REQUIRED)
-
-include_directories(${EIGEN3_INCLUDE_DIR}) 
 ...
 add_executable(example src/example.cpp)
 target_link_libraries(example RobotLibrary::RobotLibrary Eigen3::Eigen)
 ```
 
-Inside the `example_project/build` folder it should  be possible to compile the project:
+Inside the `example_project/build` folder it should be possible to compile the project:
 
 ```
 cmake ..
 make
 ```
 
-### Examples:
+[:top: Back to Top.](#robot-robot-library)
 
-If you would like to see examples where `RobotLibrary` has been applied, you can check out:
+## :microscope: Where It's Been Used
 
-- [Serial Link Action Server](https://github.com/Woolfrey/server_serial_link) : My own ROS2 action servers for control,
-- [Serial Link Velocity Control](https://github.com/Woolfrey/control_serial_link_velocity) : A ROS2 package for controlling the joint or Cartesian velocity of serial link robots, or
-- [Serial Link Impedance Control](https://github.com/Woolfrey/control_serial_link_impedance) : A ROS2 package for controlling the joint or Cartesian impedance of serial link robots.
+### Publications:
+
+- J. Woolfrey, "Simultaneous Force and Motion Control in Generalised Coordinates," *under review*, 2026. [[arXiv](https://arxiv.org/abs/2610.22813)]
+- J. Woolfrey, "Unifying Artificial Potential Fields and Model Predictive Control for Mobile Robots," *under review*, 2026.
+- C. Cheng, T. Li, J. Woolfrey, L. Zhao, and S. Huang, "MR-MPCC: Model Predictive Contouring Control for Robotic Manipulator Tracking under Moving Reference Frames," in *Proc. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)*, 2026, pp. 11786–11793. [[arXiv](https://arxiv.org/abs/2610.21292)]
+
+### Projects:
+
+- [Serial Link Action Server](https://github.com/Woolfrey/server_serial_link): ROS2 action servers for control of serial link robots.
+- [Serial Link Velocity Control](https://github.com/Woolfrey/control_serial_link_velocity): A ROS2 package for controlling the joint or Cartesian velocity of serial link robots.
+- [Serial Link Impedance Control](https://github.com/Woolfrey/control_serial_link_impedance): A ROS2 package for controlling the joint or Cartesian impedance of serial link robots.
+
+> [!TIP]
+> Used RobotLibrary in your own work? Open a pull request to add it here!
 
 [:top: Back to Top.](#robot-robot-library)
-    
+
 ## :handshake: Contributing
 
-Contributions to this repositore are welcome! Feel free to:
+Contributions to this repository are welcome! Feel free to:
 1. Fork the repository,
 2. Implement your changes / improvements, then
 3. Issue a pull request.
@@ -221,20 +260,20 @@ If you find this code useful, spread the word by acknowledging it. Click on `Cit
 
 Here's a BibTeX reference:
 ```
-@misc{woolfrey_robotlibrary_2025,
+@misc{woolfrey_robotlibrary_2026,
   author       = {Woolfrey, Jon},
   title        = {RobotLibrary},
   howpublished = {\url{https://github.com/Woolfrey/software_robot_library}},
-  note         = {Version 2.0.0},
-  year         = {2025},
-  month        = {aug},
-  day          = {11},
+  note         = {Version 3.0.0},
+  year         = {2026},
+  month        = {dec},
+  day          = {08},
   orcid        = {0000-0001-5926-5669}
 }
 ```
 Here's the automatically generated APA format:
 ```
-Woolfrey, J. (2025). Robot Library (Version 2.0.0). Retrieved from https://github.com/Woolfrey/software_robot_library
+Woolfrey, J. (2026). Robot Library (Version 3.0.0). Retrieved from https://github.com/Woolfrey/software_robot_library
 ```
 
 [:top: Back to Top.](#robot-robot-library)
