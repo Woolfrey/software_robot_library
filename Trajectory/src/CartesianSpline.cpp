@@ -41,18 +41,35 @@ CartesianSpline::CartesianSpline(const std::vector<RobotLibrary::Model::Pose> &p
                                     + std::to_string(times.size()) + " times.");
     }
     
-    // Convert the orientation from a quaternion to a vector
+    // Convert the orientation from a quaternion to a rotation vector, keeping consecutive vectors continuous
     std::vector<Eigen::VectorXd> positions(poses.size());                                           // NOTE: The SplineTrajectory class expects a Dynamic size vector
     for(int i = 0; i < positions.size(); i++)
-    {   
+    {
         positions[i].resize(6);                                                                     // 3 for position, 3 for orientation
-        
+
         positions[i].head(3) = poses[i].translation();                                              // First part is just the translation
-        
-        double angle = 2.0 * acos(std::clamp(poses[i].quaternion().normalized().w(), -1.0, 1.0));   // Get angle component
-        
-        if (abs(angle) < 1e-03) positions[i].tail(3).setZero();                                     // Practically zero
-        else                    positions[i].tail(3) = angle * poses[i].quaternion().vec().normalized();
+
+        Eigen::Quaterniond quaternion = poses[i].quaternion().normalized();
+
+        if (quaternion.w() < 0.0) quaternion.coeffs() *= -1.0;                                      // Angle in [0, π]
+
+        double angle = 2.0 * std::atan2(quaternion.vec().norm(), quaternion.w());                   // More accurate than acos near 0 and π
+
+        Eigen::Vector3d axis;
+        if (angle < 1e-06)
+        {
+            if (i == 0 or positions[i-1].tail(3).norm() < 1e-06) { positions[i].tail(3).setZero(); continue; }
+            axis = positions[i-1].tail(3).normalized();                                             // Any axis works for zero rotation; use the previous one
+        }
+        else axis = quaternion.vec().normalized();
+
+        if (i > 0)                                                                                  // Pick (angle + 2πn)*axis closest to the previous rotation vector
+        {
+            double n = std::round((axis.dot(positions[i-1].tail(3)) - angle) / (2.0 * M_PI));
+            angle += 2.0 * M_PI * n;
+        }
+
+        positions[i].tail(3) = angle * axis;
     }
     
     this->_spline = SplineTrajectory(positions,times,startTwist);                                   // Generates a cubic spline. Velocities automatically calculated.  
