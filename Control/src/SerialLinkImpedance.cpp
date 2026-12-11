@@ -218,11 +218,11 @@ SerialLinkImpedance::compute_control_limits(const unsigned int &jointNumber)
 	
 	limits.lower = -_model->link(jointNumber)->joint().effort_limit();
 	                           
-	limits.upper = _model->link(jointNumber)->joint().effort_limit();
+	limits.upper =  _model->link(jointNumber)->joint().effort_limit();
 	
 	if (limits.lower > limits.upper)
 	{
-	    throw std::logic_error("[ERROR] [SERIAL DYNAMIC CONTROL] compute_control_limits(): "
+	    throw std::logic_error("[ERROR] [SERIAL LINK IMPEDANCE] compute_control_limits(): "
 	                           "Lower limit for the '" + _model->link(jointNumber)->joint().name() + "' joint is greater than "
 	                           "upper limit (" + std::to_string(limits.lower) + " > " + std::to_string(limits.upper) + "). "
 	                           "How did that happen???");
