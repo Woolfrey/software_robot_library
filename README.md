@@ -11,7 +11,6 @@ RobotLibrary is a C++ package for modeling, trajectory generation, and control o
 
 - _Everything_ is contained in _one_ library: modeling, control, and trajectory generation.
 - Minimal dependencies: all you need is [Eigen](https://eigen.tuxfamily.org). The QP solver is fetched automatically.
-- Install only what you need: serial link robots, mobile robots, or both.
 - Optimisation-based control: a built-in QP solver enforces joint limits, singularity avoidance, and redundancy resolution as hard constraints.
 - Model predictive control of mobile robots with artificial potential fields for obstacle avoidance (including moving obstacles).
 - Full inverse dynamics of floating-base robots with the `KinematicTree` class.
@@ -19,7 +18,8 @@ RobotLibrary is a C++ package for modeling, trajectory generation, and control o
     - Build your own controllers on top of the `SerialLinkBase` or `UnicycleBase` classes, or make one entirely from scratch with the `Model` classes.
     - Use the trajectory generators for your own controller - or don't! You can make your own.
 - Plain C++, so it drops straight into ROS2 nodes without depending on ROS.
-- All you need is a [URDF](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/URDF/URDF-Main.html) to get started :sunglasses:
+
+All you need is a [URDF](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/URDF/URDF-Main.html) to get started :sunglasses:
 
 > [!TIP]
 > To see RobotLibrary in action, check out the ROS2 packages for [velocity control](https://github.com/woolfrey/control_serial_link_velocity) and [torque control](https://github.com/woolfrey/control_serial_link_torque) of robot arms, or see [where it's been used](#microscope-where-its-been-used) for more.
