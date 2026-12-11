@@ -2,33 +2,95 @@
 
 [:back: Back to the Foyer](../README.md)
 
-The `Control` sublibrary provides classes for real-time feedback control of robots. At present it is only capable of handling serial link robot arms.
-
-The classes build upon the [Model](../Model/README.md) sublibrary and provide a seamless API to optimise the control of robots subject to actuator constraints. It is designed to integrate with the [Trajectory](../Trajectory/README.md) sublibrary where you can easily generate and pass reference trajectories to the controller.
+## Serial Link Control
 
 ```mermaid
-  graph TD
-    Math -- "Provides support functions" --> Control
-    Control -- "Utilises" --> Model
-    Trajectory -- "Generates references for" --> Control
+    flowchart BT
+    
+    %% Definitions
+    subgraph Math
+        A[QPSolver]
+    end
+    
+    subgraph Model
+        B[KinematicTree]
+    end
+    
+    subgraph Control
+        C[SerialLinkBase]
+        D[SerialLinkKinematic]
+        E[SerialLinkDynamic]
+    end
+    
+    subgraph Trajectory
+        F[SplineTrajectory]
+        G[CartesianSpline]
+    end
+    
+    %% Relationships
+    C -.->|points to| B
+    C -.->|inherits| A
+    D ---> C
+    E ---> C
+    F -.->|joint <br> reference| Control
+    G -.->|endpoint <br> reference| Control
 ```
 
-## Serial Link Robots
-
-There are currently 2 classes available for control of serial link robotics, with a base class providing a standardised structure and API:
-
-  - [SerialLinkBase](doc/SerialLinkBase.md): A base class providing a standardised interface for all serial link control classes.
-  - [SerialLinkImpedance](doc/SerialLinkImpedance.md): Computes inertia-free joint and Cartesian impedance control.
-  - [SerialLinkKinematic](doc/SerialLinkKinematic.md): For joint trajectory tracking, and Cartesian velocity control (resolved motion rate control).
-  - SerialLinkDynamic: Under construction 🏗️.
-
 ```mermaid
-  graph TD
+classDiagram
+    direction TB
 
-      SerialLinkBase ---> SerialLinkImpedance
-      SerialLinkBase ---> SerialLinkDynamic
-      SerialLinkBase ---> SerialLinkKinematic
+    namespace Math {
+        class QPSolver~DataType~
+    }
 
+    namespace Model {
+        class KinematicTree
+    }
+
+    namespace Trajectory {
+        class SplineTrajectory
+        class CartesianSpline
+    }
+
+    namespace Control {
+        class SerialLinkParameters {
+            <<struct>>
+            +cartesianPoseGain
+            +cartesianVelocityGain
+            +jointPositionGains
+            +jointVelocityGains
+            +controlFrequency
+            +solverOptions
+        }
+        class SerialLinkBase {
+            <<abstract>>
+            #_model : shared_ptr~KinematicTree~
+            #_endpointFrame : ReferenceFrame
+            #_redundantTask : Vector
+            +update()
+            +resolve_endpoint_motion(motion)* Vector
+            +resolve_endpoint_twist(twist)* Vector
+            +track_endpoint_trajectory(pose, vel, acc)* Vector
+            +track_joint_trajectory(pos, vel, acc)* Vector
+            +set_redundant_task(task) bool
+        }
+        class SerialLinkKinematic
+        class SerialLinkDynamic {
+            #_dynamicControlBarrierScalar
+        }
+    }
+
+    QPSolver <|-- SerialLinkBase : DataType = double
+    SerialLinkBase <|-- SerialLinkKinematic
+    SerialLinkBase <|-- SerialLinkDynamic
+    SerialLinkBase o-- KinematicTree : shared
+    SerialLinkBase ..> SerialLinkParameters : configured by
+    SerialLinkBase ..> CartesianSpline : uses
+    CartesianSpline *-- SplineTrajectory
+
+    note for SerialLinkKinematic "Control output: joint velocities"
+    note for SerialLinkDynamic "Control output: joint torques"
 ```
 
 [:top: Back to Top](#control_knobs-control)
