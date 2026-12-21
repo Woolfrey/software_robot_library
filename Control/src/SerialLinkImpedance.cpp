@@ -43,7 +43,7 @@ SerialLinkImpedance::SerialLinkImpedance(std::shared_ptr<RobotLibrary::Model::Ki
     }
     
     std::cout << "[INFO] [SERIAL LINK IMPEDANCE] "
-              << "Performing TORQUE control on the " + _model->name() + " robot.\n";
+              << "Performing IMPEDANCE control on the " + _model->name() + " robot.\n";
     
     std::cout << "[WARNING] [SERIAL LINK IMPEDANCE] "
               << "Joint limit avoidance cannot be guaranteed with this controller." << std::endl; 
@@ -140,44 +140,28 @@ SerialLinkImpedance::track_joint_trajectory(const Eigen::VectorXd &desiredPositi
                                             const Eigen::VectorXd &desiredVelocity,
 						                    const Eigen::VectorXd &desiredAcceleration)
 {
+    (void)desiredAcceleration;                                                                       // Not used by this controller.
+    
     unsigned int n = _model->number_of_joints();                                                    // Makes referencing easier
     
-    // Ensure input argument are sound
-    if (desiredPosition.size() != n)
+    if (desiredPosition.size() != n
+    or  desiredVelocity.size() != n)
     {
         throw std::invalid_argument("[ERROR] [SERIAL LINK IMPEDANCE] track_joint_trajectory(): "
-                                    "Position argument had " + std::to_string(desiredPosition.size()) + " elements, "
-                                    "but expected " + std::to_string(n) + ".");
+                                    "Incorrect number of elements for input arguments.\n"
+                                    "This robot has " + std::to_string(n) + " joints but "
+                                    "the position argument had " + std::to_string(desiredPosition.size()) + " elements and "
+                                    "the velocity arrgument had " + std::to_string(desiredVelocity.size()) + " elements.");
     }
-    else if (desiredVelocity.size() != n)
-    {
-        throw std::invalid_argument("[ERROR] [SERIAL LINK IMPEDANCE] track_joint_trajectory(): "
-                                    "Velocity argument had " + std::to_string(desiredVelocity.size()) + " elements, "
-                                    "but expected " + std::to_string(n) + ".");  
-    }  
     
-    // NOTE: desiredAcceleration not used in this method
-    
-    Eigen::VectorXd jointTorques(n);                                                                // We want to compute thiss
-    
+    Eigen::VectorXd jointTorques(n);
+
     for (int i = 0; i < n; ++i)
     {
-        RobotLibrary::Model::Limits positionLimits = _model->link(i)->joint().position_limits();
-        
-        double speedLimit = _model->link(i)->joint().speed_limit();
-        
-        double positionReference = std::clamp(desiredPosition[i], positionLimits.lower + 1e-03, positionLimits.upper - 1e-03);
-        
-        double velocityReference = std::clamp(desiredVelocity[i], -speedLimit + 1e-03, speedLimit - 1e-03);
-        
-        jointTorques[i] = _jointVelocityGains[i] * (velocityReference - _model->joint_velocities()[i])
-                        + _jointPositionGains[i] * (positionReference - _model->joint_positions()[i]);
-                        
-        RobotLibrary::Model::Limits torqueLimits = compute_control_limits(i);
-        
-        jointTorques[i] = std::clamp(jointTorques[i], torqueLimits.lower + 1e-03, torqueLimits.upper - 1e-03);
+        jointTorques[i]  = _jointVelocityGains[i] * (desiredVelocity[i] - _model->joint_velocities()[i])
+                         + _jointPositionGains[i] * (desiredPosition[i] - _model->joint_positions()[i]);
     }
-    
+
     return jointTorques;
 }
 
