@@ -1,9 +1,9 @@
 /**
  * @file    UnicyclePredictive.cpp
- * @author  Jon Woolfrey
- * @email   jonathan.woolfrey@gmail.com
+ * @author  Jon Woolfrey (jonathan.woolfrey@gmail.com)
+ * @author  Vignesh Raghavan (vignesh.raghavan@iit.it)
  * @date    May 2025
- * @version 1.0
+ * @version 1.0.0
  * @brief   Source files for the MPC class.
  *
  * @details This class solves the predictive control problem for UNICYCLE robot over a

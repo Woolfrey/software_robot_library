@@ -3,7 +3,7 @@
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
  * @date    September 2025
- * @version 1.0
+ * @version 1.0.0
  * @brief   A class that represents an ellipsoid in n-dimensional space.
  *
  * @details An ellipsoid is defined by its centerpoint c, and matrix A such that, for any point p on

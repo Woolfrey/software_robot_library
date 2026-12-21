@@ -3,7 +3,7 @@
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
  * @date    July 2025
- * @version 1.1
+ * @version 1.2
  * @brief   This files contains data structures specific to Trajectory classes.
  * 
  * @copyright (c) 2025 Jon Woolfrey

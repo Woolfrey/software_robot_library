@@ -3,7 +3,7 @@
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
  * @date    May 2025
- * @version 1.0
+ * @version 1.0.0
  * @brief   A base class for control of UNICYCLEs robots.
  *
  * @details This class is a simple model that serves as a base for control classes.

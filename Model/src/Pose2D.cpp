@@ -3,7 +3,7 @@
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
  * @date    July 2025
- * @version 1.0
+ * @version 1.0.0
  * @brief   A class that describes the position & orientation of an object in 2D space.
  * 
  * @details This class describes the position of an object as a 2D vector, and the orientation

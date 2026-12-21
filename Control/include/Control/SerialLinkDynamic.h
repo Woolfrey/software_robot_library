@@ -2,8 +2,8 @@
  * @file    SerialLinkDynamic.h
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
- * @date    August 2025
- * @version 2.1.0
+ * @date    December 2026
+ * @version 1.0.0
  *
  * @brief   Computes joint torques for feedback control of serial link robot arms.
  * 

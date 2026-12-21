@@ -3,7 +3,7 @@
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
  * @date    July 2025
- * @version 1.1
+ * @version 1.2.0
  * @brief   A class that defines trajectories for position & orientation in 3D space.
  * 
  * @details This class generates trajectories for position & orientation by using a spline to

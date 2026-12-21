@@ -3,7 +3,7 @@
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
  * @date    May 2025
- * @version 1.0
+ * @version 1.0.0
  * @brief   A base class to standardise all control classes of differential drive robots.
  * 
  * @copyright (c) 2025 Jon Woolfrey

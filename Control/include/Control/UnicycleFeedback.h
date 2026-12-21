@@ -3,7 +3,7 @@
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
  * @date    May 2025
- * @version 1.0
+ * @version 1.0.0
  * @brief   A class for feedback control of a differential drive robot.
  *
  * @details This class inherits the RobotLibrary::Model::UnicycleBase and provides a simple

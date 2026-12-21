@@ -3,7 +3,7 @@
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
  * @date    March 2026
- * @version 1.0
+ * @version 1.0.0
  * @brief   Generates a trajectory between two poses in SE(2) for a mobile robot.
  * 
  * @details This class uses a Hermite spline to generate a trajectory for a mobile robot whose

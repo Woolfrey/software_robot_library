@@ -3,7 +3,7 @@
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
  * @date    May 2025
- * @version 1.0
+ * @version 1.0,0
  * @brief   Source files for the UnicycleFeedback control class.
  *
  * @details This class provides method for implementing nonlinear feedback control of a differential

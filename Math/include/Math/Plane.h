@@ -3,7 +3,7 @@
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
  * @date    February 2026
- * @version 1.0
+ * @version 1.0.0
  * @brief   A class that represents a plane in n-dimensional space.
  *
  * @copyright (c) 2026 Jon Woolfrey

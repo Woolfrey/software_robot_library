@@ -1,9 +1,9 @@
 /**
  * @file    UnicyclePredictive.h
- * @author  Jon Woolfrey
- * @email   jonathan.woolfrey@gmail.com
+ * @author  Jon Woolfrey (jonathan.woolfrey@gmail.com)
+ * @author  Vignesh Raghavan (vignesh.raghavan@iit.it)
  * @date    May 2025
- * @version 1.0
+ * @version 1.0.0
  * @brief   A class that performs model predictive control for a differential drive robot.
  *
  * @details This class solves the predictive control problem for differential drive robot over a

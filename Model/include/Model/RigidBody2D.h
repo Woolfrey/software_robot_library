@@ -3,7 +3,7 @@
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
  * @date    September 2025
- * @version 1.0
+ * @version 1.0.0
  * @brief   A class for describing the kinematics & dynamics of a single rigid body in 2D.
  *
  * @details This class contains the planar kinematic & dynamic properties of a rigid body.

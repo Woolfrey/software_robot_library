@@ -3,7 +3,7 @@
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
  * @date    September 2025
- * @version 1.0
+ * @version 1.0.0
  * @brief   A class used for representing shapes (duh!)
  *
  * @details This abstract class provides a common interface for all shapes.

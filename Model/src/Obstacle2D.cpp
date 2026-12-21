@@ -3,7 +3,7 @@
  * @author  Jon Woolfrey
  * @email   jonathan.woolfrey@gmail.com
  * @date    September 2025
- * @version 1.0
+ * @version 1.0.0
  * @brief   Represents a 2D obstacle with a pose and a shape.
  *
  * @details An Obstacle2D contains a Pose2D (position + orientation) and a pointer
