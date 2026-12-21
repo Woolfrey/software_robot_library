@@ -12,11 +12,9 @@ RobotLibrary is a C++ package for modeling, trajectory generation, and control o
 - _Everything_ is contained in _one_ library: modeling, control, and trajectory generation.
 - Minimal dependencies: all you need is [Eigen](https://eigen.tuxfamily.org). The QP solver is fetched automatically.
 - Optimisation-based control: a built-in QP solver enforces joint limits, singularity avoidance, and redundancy resolution as hard constraints.
-- Model predictive control of mobile robots with artificial potential fields for obstacle avoidance (including moving obstacles).
+- Model predictive control of mobile robots for obstacle avoidance.
 - Full inverse dynamics of floating-base robots with the `KinematicTree` class.
-- Modular design:
-    - Build your own controllers on top of the `SerialLinkBase` or `UnicycleBase` classes, or make one entirely from scratch with the `Model` classes.
-    - Use the trajectory generators for your own controller - or don't! You can make your own.
+- Modular design: model classes are independent of control, so you can develop your own.
 - Plain C++, so it drops straight into ROS2 nodes without depending on ROS.
 
 All you need is a [URDF](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/URDF/URDF-Main.html) to get started :sunglasses:
@@ -229,7 +227,7 @@ make
 ### Publications:
 
 - J. Woolfrey, "Simultaneous Force and Motion Control in Generalised Coordinates," *under review*, 2026. [[arXiv](https://arxiv.org/abs/2610.22813)]
-- J. Woolfrey, "Unifying Artificial Potential Fields and Model Predictive Control for Mobile Robots," *under review*, 2026.
+- J. Woolfrey, Raghavan, V., and Natale, L. "Unifying Artificial Potential Fields and Model Predictive Control for Mobile Robots," *under review*, 2026.
 - C. Cheng, T. Li, J. Woolfrey, L. Zhao, and S. Huang, "MR-MPCC: Model Predictive Contouring Control for Robotic Manipulator Tracking under Moving Reference Frames," in *Proc. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)*, 2026, pp. 11786–11793. [[arXiv](https://arxiv.org/abs/2610.21292)]
 
 ### Projects:
@@ -267,7 +265,7 @@ Here's a BibTeX reference:
   note         = {Version 3.0.0},
   year         = {2026},
   month        = {dec},
-  day          = {08},
+  day          = {21},
   orcid        = {0000-0001-5926-5669}
 }
 ```
